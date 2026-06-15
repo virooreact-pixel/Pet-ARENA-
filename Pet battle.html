@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Arena</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            /* Premium Cute Soft Aesthetic Gradient */
+            background: linear-gradient(135deg, #fef2f2 0%, #f5f3ff 50%, #eff6ff 100%);
+            color: #4c4f69;
+            overflow-x: hidden;
+            padding: 20px 0;
+        }
+
+        /* 3D Cute Start Screen */
+        .start-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #fef2f2 0%, #f5f3ff 100%);
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: all 0.4s ease;
+        }
+
+        .start-box {
+            background: #ffffff;
+            padding: 45px 30px;
+            border-radius: 32px;
+            box-shadow: 0 10px 0 #e2e8f0, 0 25px 40px rgba(167, 139, 250, 0.15);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            border: 4px solid #fbcfe8;
+        }
+
+        .start-logo {
+            font-size: 5rem;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 6px 4px rgba(0,0,0,0.1));
+            animation: startBounce 1.2s infinite alternate cubic-bezier(0.455, 0.03, 0.515, 0.955);
+            display: inline-block;
+        }
+
+        @keyframes startBounce {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-15px) scale(1.05); }
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #c084fc 0%, #a855f7 100%) !important;
+            box-shadow: 0 6px 0 #7e22ce, 0 10px 20px rgba(168, 85, 247, 0.3) !important;
+            font-size: 1.2rem !important;
+            padding: 14px 40px !important;
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .start-btn:active {
+            transform: translateY(4px) !important;
+            box-shadow: 0 2px 0 #7e22ce !important;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #ff7995 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 2px;
+            text-transform: uppercase;
+            filter: drop-shadow(0px 3px 0px #fbcfe8);
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 20px;
+            letter-spacing: 2.5px;
+            font-weight: 700;
+        }
+
+        /* Character Selection Modal Overlay */
+        .selection-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(254, 242, 242, 0.96);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: all 0.4s ease;
+        }
+
+        .selection-box {
+            background: #ffffff;
+            padding: 28px 22px;
+            border-radius: 32px;
+            box-shadow: 0 10px 0 #f1f5f9, 0 20px 35px rgba(255, 121, 149, 0.15);
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            border: 4px solid #fbcfe8;
+        }
+
+        .selection-box h2 {
+            font-size: 1.4rem;
+            margin-bottom: 18px;
+            color: #64748b;
+        }
+        
+        .selection-box h2 span {
+            color: #ff7995;
+            font-weight: 700;
+        }
+
+        .pet-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+            max-height: 270px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+
+        .pet-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+        .pet-grid::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        /* 3D Toy Token Button Design */
+        .pet-btn {
+            font-size: 2.1rem;
+            background: #fffbfa;
+            border: 2px solid #f1f5f9;
+            border-radius: 18px;
+            padding: 10px 5px;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            box-shadow: 0 6px 0 #e2e8f0;
+        }
+
+        .pet-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #e2e8f0;
+        }
+
+        .pet-btn.selected {
+            background: #ffe4e6;
+            border-color: #ff7995;
+            box-shadow: 0 6px 0 #f43f5e;
+            transform: scale(1.05) translateY(-2px);
+        }
+
+        .pet-btn.disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+            pointer-events: none;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* Scoreboard Styling */
+        .scoreboard {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 18px;
+            background: #ffffff;
+            padding: 12px 24px;
+            border-radius: 24px;
+            box-shadow: 0 6px 0 #f1f5f9, 0 10px 20px rgba(0,0,0,0.03);
+            border: 2px solid #e2e8f0;
+        }
+
+        .score-box {
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #64748b;
+            min-width: 75px;
+        }
+
+        .score-box div {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .score-p1 div { color: #ff7995; text-shadow: 1px 1px 0px #ffe4e6; }
+        .score-p2 div { color: #818cf8; text-shadow: 1px 1px 0px #e0e7ff; }
+        .score-draw div { color: #94a3b8; }
+
+        .status-container {
+            background: #ffffff;
+            padding: 10px 30px;
+            border-radius: 50px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 0 #f1f5f9;
+            border: 2px solid #e2e8f0;
+        }
+
+        .status {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #475569;
+        }
+        
+        .status span {
+            font-size: 1.3rem;
+            vertical-align: middle;
+            display: inline-block;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.1));
+        }
+
+        /* 3D Cute Aesthetic Toy Arena Board */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 96px);
+            grid-template-rows: repeat(3, 96px);
+            gap: 15px;
+            background: #f1f5f9;
+            padding: 16px;
+            border-radius: 32px;
+            box-shadow: inset 0 6px 10px rgba(0,0,0,0.05), 0 12px 0 #cbd5e1;
+            border: 4px solid #ffffff;
+        }
+
+        .cell {
+            background: #ffffff;
+            border: none;
+            border-radius: 22px;
+            font-size: 2.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            box-shadow: 0 7px 0 #cbd5e1;
+        }
+
+        .cell:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #cbd5e1;
+        }
+
+        /* 3D Sticker Style Pop-out Effect for Animals */
+        .cell span {
+            display: inline-block;
+            filter: drop-shadow(0 3px 2px rgba(0,0,0,0.15));
+            text-shadow: 0 0 10px #ffffff, 0 0 10px #ffffff; /* White sticker border outline look */
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.25);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0) rotate(-15deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+
+        /* Golden Winning Block 3D Highlight */
+        .cell.winner {
+            background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
+            box-shadow: 0 7px 0 #ca8a04;
+            transform: scale(1.03) translateY(-2px);
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 32px;
+        }
+
+        /* 3D Capsule Pill Style Action Buttons */
+        .btn {
+            padding: 12px 28px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        #resetBtn {
+            background: linear-gradient(135deg, #ff7995 0%, #f43f5e 100%);
+            box-shadow: 0 5px 0 #be123c, 0 8px 15px rgba(244, 63, 94, 0.2);
+        }
+        
+        #resetBtn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #be123c;
+        }
+
+        #resetScoreBtn {
+            background: #94a3b8;
+            color: #ffffff;
+            box-shadow: 0 5px 0 #475569;
+        }
+        
+        #resetScoreBtn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #475569;
+        }
+
+        /* Cute Footer styling */
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 700;
+            line-height: 1.6;
+        }
+
+        footer span {
+            color: #ff7995;
+        }
+        
+        footer .location {
+            color: #a78bfa;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="start-overlay" id="startOverlay">
+        <div class="start-box">
+            <div class="start-logo">🐾</div>
+            <h1>Pet Arena</h1>
+            <div class="subtitle">3D CUTE AESTHETIC EDITION</div>
+            <button class="btn start-btn" id="startBtn">Start Game</button>
+        </div>
+    </div>
+
+    <div class="selection-overlay" id="selectionOverlay">
+        <div class="selection-box">
+            <h2><span id="selectorTitle">Player 1</span> Apna Pet Chuno! 🐾</h2>
+            <div class="pet-grid" id="petGrid"></div>
+        </div>
+    </div>
+
+    <h1>Pet Arena</h1>
+    <div class="subtitle">3D CUTE AESTHETIC EDITION</div>
+    
+    <div class="scoreboard">
+        <div class="score-box score-p1"><span id="p1Label">P1</span><div id="scoreP1">0</div></div>
+        <div class="score-box score-draw">Draws<div id="draws">0</div></div>
+        <div class="score-box score-p2"><span id="p2Label">P2</span><div id="scoreP2">0</div></div>
+    </div>
+    
+    <div class="status-container">
+        <div class="status" id="status">Khel Shuru Karein!</div>
+    </div>
+    
+    <div class="board" id="board">
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
+    </div>
+
+    <div class="btn-container">
+        <button class="btn" id="resetBtn">Next Match</button>
+        <button class="btn" id="resetScoreBtn">Reset All</button>
+    </div>
+
+    <footer>
+        Developed by <span>Anurag Gogoi</span><br>
+        Made in <span class="location">Assam (Dhakuakhana)</span>
+    </footer>
+
+    <script>
+        const petList = [
+            { name: 'Cat', emoji: '🐱' }, { name: 'Dog', emoji: '🐶' }, 
+            { name: 'Panda', emoji: '🐼' }, { name: 'Koala', emoji: '🐨' }, 
+            { name: 'Fox', emoji: '🦊' }, { name: 'Bunny', emoji: '🐰' }, 
+            { name: 'Rabbit', emoji: '🐇' }, { name: 'Otter', emoji: '🦦' }, 
+            { name: 'Hamster', emoji: '🐹' }, { name: 'Hedgehog', emoji: '🦔' }, 
+            { name: 'Penguin', emoji: '🐧' }, { name: 'Owl', emoji: '🦉' }, 
+            { name: 'Dolphin', emoji: '🐬' }, { name: 'Lion', emoji: '🦁' }, 
+            { name: 'Tiger', emoji: '🐯' }, { name: 'Wolf', emoji: '🐺' }, 
+            { name: 'Deer', emoji: '🦌' }, { name: 'Horse', emoji: '🐴' }, 
+            { name: 'Peacock', emoji: '🦚' }, { name: 'Squirrel', emoji: '🐿️' }
+        ];
+
+        let player1Pet = "";
+        let player2Pet = "";
+        let choosingPlayer = 1; 
+
+        let board = ["", "", "", "", "", "", "", "", ""];
+        let currentPlayer = ""; 
+        let isGameActive = false;
+        
+        let scoreP1 = 0;
+        let scoreP2 = 0;
+        let draws = 0;
+
+        const winConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]
+        ];
+
+        const petGrid = document.getElementById('petGrid');
+        const selectionOverlay = document.getElementById('selectionOverlay');
+        const selectorTitle = document.getElementById('selectorTitle');
+        const statusElement = document.getElementById('status');
+        const cells = document.querySelectorAll('.cell');
+
+        // Start Button Event Listener
+        document.getElementById('startBtn').addEventListener('click', () => {
+            const startOverlay = document.getElementById('startOverlay');
+            startOverlay.style.opacity = '0';
+            startOverlay.style.pointerEvents = 'none';
+            setTimeout(() => {
+                startOverlay.style.display = 'none';
+            }, 400);
+        });
+
+        // Character Selection Setup
+        function initSelection() {
+            petGrid.innerHTML = "";
+            petList.forEach(pet => {
+                const btn = document.createElement('button');
+                btn.className = 'pet-btn';
+                btn.innerHTML = pet.emoji;
+                btn.onclick = () => selectPet(pet.emoji, btn);
+                petGrid.appendChild(btn);
+            });
+        }
+
+        function selectPet(emoji, btnElement) {
+            if (choosingPlayer === 1) {
+                player1Pet = emoji;
+                btnElement.classList.add('selected');
+                btnElement.classList.add('disabled');
+                
+                setTimeout(() => {
+                    choosingPlayer = 2;
+                    selectorTitle.textContent = "Player 2";
+                }, 400);
+            } else if (choosingPlayer === 2) {
+                if (emoji === player1Pet) return; 
+                player2Pet = emoji;
+                btnElement.classList.add('selected');
+                
+                setTimeout(() => {
+                    selectionOverlay.style.opacity = '0';
+                    selectionOverlay.style.pointerEvents = 'none';
+                    startGame();
+                }, 500);
+            }
+        }
+
+        function startGame() {
+            document.getElementById('p1Label').textContent = `P1 (${player1Pet})`;
+            document.getElementById('p2Label').textContent = `P2 (${player2Pet})`;
+            currentPlayer = player1Pet;
+            isGameActive = true;
+            statusElement.innerHTML = `Turn: <span>${currentPlayer}</span>`;
+        }
+
+        function handleCellClick(e) {
+            const cell = e.target.closest('.cell');
+            const index = parseInt(cell.getAttribute('data-index'));
+
+            if (board[index] !== "" || !isGameActive) return;
+
+            board[index] = currentPlayer;
+            cell.innerHTML = `<span>${currentPlayer}</span>`;
+
+            checkResult();
+        }
+
+        function checkResult() {
+            let roundWon = false;
+            let winningCombo = [];
+
+            for (let i = 0; i < winConditions.length; i++) {
+                const [a, b, c] = winConditions[i];
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    roundWon = true;
+                    winningCombo = winConditions[i];
+                    break;
+                }
+            }
+
+            if (roundWon) {
+                statusElement.innerHTML = `🎉 Badhai ho! <span>${currentPlayer}</span> Jeet Gaya!`;
+                winningCombo.forEach(index => cells[index].classList.add('winner'));
+                
+                if (currentPlayer === player1Pet) {
+                    scoreP1++;
+                    document.getElementById('scoreP1').textContent = scoreP1;
+                } else {
+                    scoreP2++;
+                    document.getElementById('scoreP2').textContent = scoreP2;
+                }
+                isGameActive = false;
+                return;
+            }
+
+            if (!board.includes("")) {
+                statusElement.innerHTML = "🤝 Match Draw ho gaya!";
+                draws++;
+                document.getElementById('draws').textContent = draws;
+                isGameActive = false;
+                return;
+            }
+
+            currentPlayer = currentPlayer === player1Pet ? player2Pet : player1Pet;
+            statusElement.innerHTML = `Turn: <span>${currentPlayer}</span>`;
+        }
+
+        function nextMatch() {
+            board = ["", "", "", "", "", "", "", "", ""];
+            isGameActive = true;
+            currentPlayer = player1Pet;
+            statusElement.innerHTML = `Turn: <span>${currentPlayer}</span>`;
+            cells.forEach(cell => {
+                cell.innerHTML = "";
+                cell.classList.remove('winner');
+            });
+        }
+
+        function resetAll() {
+            scoreP1 = 0; scoreP2 = 0; draws = 0;
+            document.getElementById('scoreP1').textContent = "0";
+            document.getElementById('scoreP2').textContent = "0";
+            document.getElementById('draws').textContent = "0";
+            player1Pet = ""; player2Pet = ""; choosingPlayer = 1;
+            selectorTitle.textContent = "Player 1";
+            selectionOverlay.style.opacity = '1';
+            selectionOverlay.style.pointerEvents = 'auto';
+            initSelection();
+            nextMatch();
+        }
+
+        cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+        document.getElementById('resetBtn').addEventListener('click', nextMatch);
+        document.getElementById('resetScoreBtn').addEventListener('click', resetAll);
+
+        initSelection();
+    </script>
+</body>
+</html>
